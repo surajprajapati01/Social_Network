@@ -1,4 +1,5 @@
 <?php
+// $pdo = Database::conn();
 class Post {
 
   public static function create(int $userId, string $description, ?array $file): void {

@@ -1,28 +1,23 @@
 <?php
-require __DIR__ . '/config/config.php';
-require __DIR__ . '/classes/Database.php';
-require __DIR__ . '/classes/User.php';
+session_start();
+require_once 'config/config.php';
+require_once 'classes/User.php';
 
-$errors = [];
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $email = trim($_POST['email'] ?? '');
-  $password = $_POST['password'] ?? '';
+$error = "";
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $email = htmlspecialchars(trim($_POST['email']));
+    $password = $_POST['password'];
 
-  try {
-    if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
-      throw new RuntimeException('CSRF validation failed');
-    }
-    $user = User::authenticate($email, $password);
-    if ($user) {
-      $_SESSION['user_id'] = $user['id'];
-      header('Location: ' . BASE_URL . '/profile.php');
-      exit;
+    $user = new User();
+    $user_id = $user->login($email, $password);
+
+    if ($user_id) {
+        $_SESSION['user_id'] = $user_id;
+        header("Location: profile.php");
+        exit();
     } else {
-      $errors[] = 'Invalid email or password';
+        $error = "❌ Invalid email or password!";
     }
-  } catch (Throwable $e) {
-    $errors[] = $e->getMessage();
-  }
 }
 ?>
 <!DOCTYPE html>
@@ -37,10 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="container">
     <form class="login-form" method="post">
       <h1>Login</h1>
-      <?php if ($errors): ?>
-      <div class="error"><?= htmlspecialchars(implode(', ', $errors)) ?></div>
+
+      <?php if (!empty($error)): ?>
+        <div class="error"><?= htmlspecialchars($error) ?></div>
       <?php endif; ?>
-      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+
       <label>Email Address
         <input type="email" name="email" placeholder="Enter your email" required>
       </label>

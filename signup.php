@@ -1,23 +1,51 @@
 <?php
-require __DIR__ . '/config/config.php';
-require __DIR__ . '/classes/Database.php';
-require __DIR__ . '/classes/User.php';
+session_start();
+require_once 'config/config.php';
+require_once 'classes/User.php';
 
-$errors = [];
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  try {
-    if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
-      throw new RuntimeException('CSRF validation failed');
+$error = "";
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $name     = htmlspecialchars($_POST['name']);
+    $dob      = $_POST['dob'];
+    $email    = htmlspecialchars($_POST['email']);
+    $password = $_POST['password'];
+    $confirm  = $_POST['password_confirm'];
+
+    // Password confirm check
+    if ($password !== $confirm) {
+        die("❌ Passwords do not match!");
     }
-    $id = User::create($_POST, $_FILES['profile_image'] ?? null);
-    $_SESSION['user_id'] = $id;
-    header('Location: ' . BASE_URL . '/profile.php');
-    exit; 
-  } catch (Throwable $e) {
-    $errors[] = $e->getMessage();
-  }
+
+    // Calculate age from DOB
+    $age = date_diff(date_create($dob), date_create('today'))->y;
+
+    // Hash password
+    $password_hash = password_hash($password, PASSWORD_BCRYPT);
+
+    // Handle file upload
+    $profile_image = null;
+   if (isset($_FILES['profile_image']) && $_FILES['profile_image']['error'] == 0) {
+    $filename = time() . "_" . basename($_FILES['profile_image']['name']);
+    $target = __DIR__ . "/uploads/profile/" . $filename;  // save into uploads/profile/
+    if (!is_dir(__DIR__ . "/uploads/profile/")) {
+        mkdir(__DIR__ . "/uploads/profile/", 0777, true);
+    }
+    move_uploaded_file($_FILES['profile_image']['tmp_name'], $target);
+} else {
+    $filename = null;
+}
+
+
+    // Register user
+    $user = new User();
+    if ($user->register($name, $email, $password_hash, $age, $profile_image)) {
+        echo "✅ Registration successful. <a href='login.php'>Login here</a>";
+    } else {
+        echo "❌ Registration failed.";
+    }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="file" name="profile_image" id="profile_image" accept="image/*">
       </div>
       <label>Full Name
-        <input type="text" name="full_name" placeholder="John Doe" required>
+        <input type="text" name="name" placeholder="John Doe" required>
       </label>
       <label>Date of Birth
         <input type="date" name="dob" required>

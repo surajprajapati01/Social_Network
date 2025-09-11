@@ -1,5 +1,5 @@
 <?php
-session_start();
+//session_start();
 define('BASE_URL', 'http://localhost/social');
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'social_network');
