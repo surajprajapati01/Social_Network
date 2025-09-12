@@ -64,4 +64,14 @@ class Post {
     }
     return $dest;
   }
+  public static function getReactions(int $postId): array {
+    $pdo = Database::conn();
+    $stmt = $pdo->prepare("SELECT 
+        SUM(reaction = 1) AS likes, 
+        SUM(reaction = -1) AS dislikes 
+        FROM post_reactions WHERE post_id=?");
+    $stmt->execute([$postId]);
+    return $stmt->fetch();
+}
+
 }

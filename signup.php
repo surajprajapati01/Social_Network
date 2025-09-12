@@ -30,18 +30,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (!is_dir(__DIR__ . "/uploads/profile/")) {
         mkdir(__DIR__ . "/uploads/profile/", 0777, true);
     }
-    move_uploaded_file($_FILES['profile_image']['tmp_name'], $target);
-} else {
-    $filename = null;
-}
+    if (move_uploaded_file($_FILES['profile_image']['tmp_name'], $target)) {
+            $profile_image = $filename; // ✅ Correct variable to save in DB
+        }
+} 
 
 
     // Register user
+    $success = "";
+    $error = "";
     $user = new User();
     if ($user->register($name, $email, $password_hash, $age, $profile_image)) {
-        echo "✅ Registration successful. <a href='login.php'>Login here</a>";
+        $success="✅ Registration successful. <a href='login.php'>Login here</a>";
     } else {
-        echo "❌ Registration failed.";
+        $error="❌ Registration failed.";
     }
 }
 ?>
@@ -59,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <form class="signup-form" method="post" enctype="multipart/form-data">
       <h1>Join Social Network</h1>
       <div class="avatar">
-        <img src="assets/img/default.png" alt="Profile Picture">
+        <img id="preview" src="assets/img/default.png" alt="Profile Preview" style="width:120px; height:120px; border-radius:50%; display:block; margin-top:10px;">
         <label for="profile_image" class="upload-btn">Upload Profile Pic</label>
         <input type="file" name="profile_image" id="profile_image" accept="image/*">
       </div>
@@ -80,6 +82,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
       </label>
       <p class="hint">Use A-Z, a-z, 0-9, !@$%^&* in password</p>
       <button type="submit">Sign Up</button>
+          <?php if (!empty($success)): ?>
+        <p class="success-msg"><?= $success ?></p>
+    <?php endif; ?>
+
+    <?php if (!empty($error)): ?>
+        <p class="error-msg"><?= $error ?></p>
+    <?php endif; ?>
+      
+      <script>
+// JS to show preview
+document.getElementById('profile_image').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('preview').setAttribute('src', e.target.result);
+        }
+        reader.readAsDataURL(file);
+    }
+});
+</script>
     </form>
   </div>
 </body>

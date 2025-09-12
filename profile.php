@@ -70,23 +70,27 @@ $posts = $postClass->getByUser($_SESSION['user_id']);
   <button type="submit" class="btn">Post</button>
 </form>
 
-
-    <!-- Posts -->
 <div id="posts">
   <?php foreach ($posts as $post): ?>
+  <?php $reactions = Post::getReactions($post['id']); ?>
   <div class="card post" data-id="<?= $post['id'] ?>">
     <p><?= htmlspecialchars($post['description']) ?></p>
     <?php if ($post['image_path']): ?>
       <img src="uploads/posts/<?= htmlspecialchars($post['image_path']) ?>" class="post-img">
     <?php endif; ?>
     <div class="actions">
-      <button class="like-btn">👍 Like</button>
-      <button class="dislike-btn">👎 Dislike</button>
-      <button class="delete-btn">❌ Delete</button>
+      <button class="like-btn" data-id="<?= $post['id'] ?>">
+        👍 Like (<?= $reactions['likes'] ?? 0 ?>)
+      </button>
+      <button class="dislike-btn" data-id="<?= $post['id'] ?>">
+        👎 Dislike (<?= $reactions['dislikes'] ?? 0 ?>)
+      </button>
+      <button class="delete-btn" data-id="<?= $post['id'] ?>">❌ Delete</button>
     </div>
   </div>
   <?php endforeach; ?>
 </div>
+
 <script src="assets/js/profile.js"></script>
 </body>
 </html>

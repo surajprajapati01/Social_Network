@@ -9,7 +9,7 @@ class User {
         $this->conn = $db->getConnection();  // ✅ PDO connection
     }
 
-    // Register a new user
+    // ✅ Register a new user
     public function register($full_name, $email, $password_hash, $age, $profile_image) {
         $stmt = $this->conn->prepare(
             "INSERT INTO users (full_name, email, password_hash, age, profile_image, created_at, updated_at) 
@@ -18,7 +18,7 @@ class User {
         return $stmt->execute([$full_name, $email, $password_hash, $age, $profile_image]);
     }
 
-    // Login user
+    // ✅ Login user
     public function login($email, $password) {
         $stmt = $this->conn->prepare("SELECT id, password_hash FROM users WHERE email = ?");
         $stmt->execute([$email]);
@@ -30,22 +30,23 @@ class User {
         return false;
     }
 
-    // Get user details by ID
+    // ✅ Get user details by ID
     public function getUserById($id) {
         $stmt = $this->conn->prepare("SELECT * FROM users WHERE id = ?");
         $stmt->execute([$id]);
         return $stmt->fetch(); // ✅ associative array
     }
 
-    // Update user profile
-    public function updateProfile($id, $name, $age, $profile_pic = null) {
-        if ($profile_pic) {
-            $stmt = $this->conn->prepare("UPDATE users SET full_name = ?, age = ?, profile_image = ? WHERE id = ?");
-            return $stmt->execute([$name, $age, $profile_pic, $id]);
-        } else {
-            $stmt = $this->conn->prepare("UPDATE users SET full_name = ?, age = ? WHERE id = ?");
-            return $stmt->execute([$name, $age, $id]);
-        }
+    // ✅ Update name & age
+    public function updateProfile($id, $name, $age) {
+        $stmt = $this->conn->prepare("UPDATE users SET full_name=?, age=? WHERE id=?");
+        return $stmt->execute([$name, $age, $id]);
+    }
+
+    // ✅ Update profile picture
+    public function updateProfileImage($id, $profilePic) {
+        $stmt = $this->conn->prepare("UPDATE users SET profile_image=? WHERE id=?");
+        return $stmt->execute([$profilePic, $id]);
     }
 }
 ?>
