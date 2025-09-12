@@ -10,7 +10,8 @@ class Post {
     $imagePath = null;
     if ($file && $file['error'] === UPLOAD_ERR_OK) {
       $imagePath = self::saveImage($file, __DIR__ . '/../uploads/posts/');
-      $imagePath = 'uploads/posts/' . basename($imagePath);
+      //$imagePath = 'uploads/posts/' . basename($imagePath);
+      $imagePath = basename($imagePath);
     }
 
     $pdo = Database::conn();

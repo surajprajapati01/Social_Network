@@ -1,5 +1,9 @@
 <?php
 session_start();
+// if (empty($_SESSION['csrf_token'])) {
+//     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+// }
+
 require __DIR__ . '/config/config.php';
 require __DIR__ . '/classes/Database.php';
 require __DIR__ . '/classes/User.php';
@@ -27,60 +31,61 @@ $posts = $postClass->getByUser($_SESSION['user_id']);
 <body>
 <div class="layout">
 
-  <!-- Sidebar Profile -->
-  <aside class="sidebar">
-    <img src="<?= $user['profile_image'] ? 'uploads/profile/'.$user['profile_image'] : 'assets/img/default.png' ?>" 
-         class="avatar" id="profilePic">
+<!-- Sidebar Profile -->
+<aside class="sidebar">
+  <?php 
+    $profilePic = !empty($user['profile_image']) 
+      ? 'uploads/profile/' . htmlspecialchars($user['profile_image']) 
+      : 'assets/img/default.png';
+  ?>
+  <img src="<?= $profilePic ?>" class="avatar" id="profilePic">
 
-    <form id="profilePicForm" enctype="multipart/form-data">
-      <input type="file" name="profile_image" id="profileImageInput" accept="image/*" hidden>
-      <label for="profileImageInput" class="btn">Change Photo</label>
-    </form>
+  <form id="profilePicForm" enctype="multipart/form-data">
+    <input type="file" name="profile_image" id="profileImageInput" accept="image/*" hidden>
+    <label for="profileImageInput" class="btn">Change Photo</label>
+  </form>
 
-    <h2 id="nameField">
-      <span><?= htmlspecialchars($user['full_name']) ?></span>
-      <button class="edit-btn" data-field="name">✎</button>
-    </h2>
+  <h2 id="nameField">
+    <span><?= htmlspecialchars($user['full_name']) ?></span>
+    <button class="edit-btn" data-field="name">✎</button>
+  </h2>
 
-    <p><?= htmlspecialchars($user['email']) ?></p>
+  <p><?= htmlspecialchars($user['email']) ?></p>
 
-    <p id="ageField">
-      Age: <span><?= htmlspecialchars($user['age']) ?></span>
-      <button class="edit-btn" data-field="age">✎</button>
-    </p>
+  <p id="ageField">
+    Age: <span><?= htmlspecialchars($user['age']) ?></span>
+    <button class="edit-btn" data-field="age">✎</button>
+  </p>
 
-    <a href="logout.php" class="logout">Logout</a>
-  </aside>
+  <a href="logout.php" class="logout">Logout</a>
+</aside>
 
   <!-- Main Content -->
   <main class="main">
     <!-- Add Post -->
-    <div class="card">
-      <form id="postForm" enctype="multipart/form-data">
-        <textarea name="description" placeholder="What's on your mind?" required></textarea>
-        <input type="file" name="image" accept="image/*">
-        <button type="submit" class="btn">Post</button>
-      </form>
-    </div>
+   <form id="postForm" enctype="multipart/form-data" method="POST" action="create_post.php">
+  <textarea name="description" placeholder="What's on your mind?" required></textarea>
+  <input type="file" name="image" accept="image/*">
+  <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+  <button type="submit" class="btn">Post</button>
+</form>
+
 
     <!-- Posts -->
-    <div id="posts">
-      <?php foreach ($posts as $post): ?>
-      <div class="card post" data-id="<?= $post['id'] ?>">
-        <p><?= htmlspecialchars($post['description']) ?></p>
-        <?php if ($post['image_path']): ?>
-          <img src="<?= htmlspecialchars($post['image_path']) ?>" class="post-img">
-        <?php endif; ?>
-        <div class="actions">
-          <button class="like-btn">👍 Like</button>
-          <button class="dislike-btn">👎 Dislike</button>
-          <button class="delete-btn">❌ Delete</button>
-        </div>
-      </div>
-      <?php endforeach; ?>
+<div id="posts">
+  <?php foreach ($posts as $post): ?>
+  <div class="card post" data-id="<?= $post['id'] ?>">
+    <p><?= htmlspecialchars($post['description']) ?></p>
+    <?php if ($post['image_path']): ?>
+      <img src="uploads/posts/<?= htmlspecialchars($post['image_path']) ?>" class="post-img">
+    <?php endif; ?>
+    <div class="actions">
+      <button class="like-btn">👍 Like</button>
+      <button class="dislike-btn">👎 Dislike</button>
+      <button class="delete-btn">❌ Delete</button>
     </div>
-  </main>
-
+  </div>
+  <?php endforeach; ?>
 </div>
 <script src="assets/js/profile.js"></script>
 </body>
