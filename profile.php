@@ -18,7 +18,7 @@ $userClass = new User();
 $user = $userClass->getUserById($_SESSION['user_id']);
 
 $postClass = new Post();
-$posts = $postClass->getByUser($_SESSION['user_id']);
+$posts = $postClass->getAllPosts();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -72,23 +72,24 @@ $posts = $postClass->getByUser($_SESSION['user_id']);
 
 <div id="posts">
   <?php foreach ($posts as $post): ?>
-  <?php $reactions = Post::getReactions($post['id']); ?>
   <div class="card post" data-id="<?= $post['id'] ?>">
+    <div class="post-header">
+      <img src="uploads/profile/<?= htmlspecialchars($post['profile_image'] ?? 'default.png') ?>" class="post-avatar">
+      <strong><?= htmlspecialchars($post['full_name']) ?></strong>
+      <small><?= $post['created_at'] ?></small>
+    </div>
     <p><?= htmlspecialchars($post['description']) ?></p>
     <?php if ($post['image_path']): ?>
-      <img src="uploads/posts/<?= htmlspecialchars($post['image_path']) ?>" class="post-img">
+      <img src="<?= htmlspecialchars($post['image_path']) ?>" class="post-img">
     <?php endif; ?>
     <div class="actions">
-      <button class="like-btn" data-id="<?= $post['id'] ?>">
-        👍 Like (<?= $reactions['likes'] ?? 0 ?>)
-      </button>
-      <button class="dislike-btn" data-id="<?= $post['id'] ?>">
-        👎 Dislike (<?= $reactions['dislikes'] ?? 0 ?>)
-      </button>
-      <button class="delete-btn" data-id="<?= $post['id'] ?>">❌ Delete</button>
+      <button class="like-btn">👍 Like</button>
+      <button class="dislike-btn">👎 Dislike</button>
+      <button class="delete-btn">❌ Delete</button>
     </div>
   </div>
-  <?php endforeach; ?>
+<?php endforeach; ?>
+
 </div>
 
 <script src="assets/js/profile.js"></script>

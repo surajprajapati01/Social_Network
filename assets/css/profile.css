@@ -1,14 +1,18 @@
+/* 🌐 General Layout */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f0f2f5;
 }
+
 .layout {
   display: flex;
   max-width: 1000px;
   margin: 20px auto;
   gap: 20px;
 }
+
+/* 🧍 Sidebar Profile */
 .sidebar {
   width: 250px;
   background: #fff;
@@ -17,14 +21,19 @@ body {
   text-align: center;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
+
+/* ✅ Profile (main user) avatar */
 .avatar {
-  width: 120px;
-  height: 120px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 10px;
-  border: 2px solid #ddd;
+  display: block;
+  margin: 10px auto 15px;
+  border: 3px solid #ddd;
 }
+
+/* ✏️ Buttons */
 .btn {
   background: #1877f2;
   color: white;
@@ -35,15 +44,20 @@ body {
   margin-top: 5px;
   font-size: 14px;
 }
+
 .logout {
   display: block;
   margin-top: 20px;
   color: red;
   text-decoration: none;
 }
+
+/* 📄 Main Area */
 .main {
   flex: 1;
 }
+
+/* 🧾 Post Card */
 .card {
   background: white;
   padding: 15px;
@@ -51,6 +65,8 @@ body {
   margin-bottom: 20px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
+
+/* 🖊️ Post Textarea */
 textarea {
   width: 100%;
   height: 60px;
@@ -58,16 +74,27 @@ textarea {
   border: 1px solid #ccc;
   padding: 8px;
 }
+
+/* 🖼️ Post Image */
 .post-img {
-  max-width: 100%;
-  border-radius: 8px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 10px;
   margin-top: 10px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
+
+/* 👍 Actions */
 .actions {
   display: flex;
   gap: 10px;
   margin-top: 10px;
 }
+
 .edit-btn {
   border: none;
   background: none;
@@ -75,4 +102,49 @@ textarea {
   font-size: 14px;
   margin-left: 5px;
   color: #1877f2;
+}
+
+/* 🧑‍💼 Post Header (user info above post) */
+/* .post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+} */
+
+/* 👤 Small avatar in posts */
+/* .post-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ddd;
+} */
+/* 🧍 Post profile image same as sidebar avatar */
+.post-avatar {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ddd;
+  margin-right: 10px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+/* 🧠 Align post header properly */
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.post-header strong {
+  font-size: 15px;
+  color: #333;
+}
+
+.post-header small {
+  color: #777;
+  font-size: 12px;
 }

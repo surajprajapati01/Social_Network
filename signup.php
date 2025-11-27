@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body>
   <div class="container">
-    <form class="signup-form" method="post" enctype="multipart/form-data">
+    <form class="signup-form" method="post" enctype="multipart/form-data" >
       <h1>Join Social Network</h1>
       <div class="avatar">
         <img id="preview" src="assets/img/default.png" alt="Profile Preview" style="width:120px; height:120px; border-radius:50%; display:block; margin-top:10px;">
